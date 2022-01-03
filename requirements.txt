@@ -1,4 +1,3 @@
 django-model-utils>=2.0
-# Additional requirements go here
-django-cities==0.6
-six==1.12.0
+django-cities-legacy==0.6.1
+six

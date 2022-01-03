@@ -41,3 +41,11 @@ Does the code actually work?
     source <YOURVIRTUALENV>/bin/activate
     (myenv) $ pip install tox
     (myenv) $ tox
+
+Make a package
+--------------
+
+::
+    python setup.py sdist bdist_wheel
+    twine check dist/*
+    twine upload dist/*
