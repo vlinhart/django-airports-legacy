@@ -3,6 +3,12 @@
 History
 -------
 
+0.2.3 (2022-01-03)
+++++++++++++++++++
+
+* upstream django-cities-legacy==0.6.1 requirement
+* better doc on installation
+
 0.2.2 (2020-10-01)
 ++++++++++++++++++
 
