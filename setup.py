@@ -58,7 +58,7 @@ setup(
     include_package_data=True,
     install_requires=[
         "django-model-utils>=2.0",
-        "django-cities>=0.6",
+        "django-cities-legacy>=0.6",
     ],
     license="MIT",
     zip_safe=False,
@@ -76,5 +76,7 @@ setup(
         'Programming Language :: Python :: 3.4',
         'Programming Language :: Python :: 3.5',
         'Programming Language :: Python :: 3.6',
+        'Programming Language :: Python :: 3.7',
+        'Programming Language :: Python :: 3.8',
     ],
 )
