@@ -3,7 +3,7 @@
 History
 -------
 
-0.2.3 (2022-01-03)
+0.2.4 (2022-01-03)
 ++++++++++++++++++
 
 * upstream django-cities-legacy==0.6.1 requirement
