@@ -58,7 +58,7 @@ setup(
     include_package_data=True,
     install_requires=[
         "django-model-utils>=2.0",
-        "django-cities-legacy>=0.6",
+        "django-cities-legacy>=0.6.2",
     ],
     license="MIT",
     zip_safe=False,
