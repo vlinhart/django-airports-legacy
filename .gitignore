@@ -27,6 +27,7 @@ pip-log.txt
 .tox
 nosetests.xml
 htmlcov
+.pytest_cache/
 
 # Translations
 *.mo
@@ -39,15 +40,33 @@ htmlcov
 # Pycharm/Intellij
 .idea
 
+# VS Code
+.vscode/
+
 # Complexity
 output/*.html
 output/*/index.html
 
 # Sphinx
 docs/_build
-.venv/
 
-# example subfolder:
-example/db.sqlite3
-example/.venv/
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Docker
+.docker/
+
+# Database
+*.sqlite3
+
+# Local data
 airports/data/
+
+# Ruff
+.ruff_cache/
+
+# Claude
+claude.md
+CLAUDE.md
