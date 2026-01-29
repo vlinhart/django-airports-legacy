@@ -1,5 +1,6 @@
 import pytest
 from django.contrib.gis.geos import Point
+from django.db import IntegrityError
 
 from airports.models import Airport, Port, TrainStation
 
@@ -49,12 +50,12 @@ class TestAirportModel:
 
     def test_airport_ordering(self):
         """Test that airports are ordered by id."""
-        a1 = Airport.objects.create(
+        Airport.objects.create(
             openflights_id=100,
             name="Airport B",
             location=Point(0, 0, srid=4326),
         )
-        a2 = Airport.objects.create(
+        Airport.objects.create(
             openflights_id=50,
             name="Airport A",
             location=Point(1, 1, srid=4326),
@@ -94,7 +95,7 @@ class TestAirportModel:
             name="First Airport",
             location=Point(0, 0, srid=4326),
         )
-        with pytest.raises(Exception):  # IntegrityError
+        with pytest.raises(IntegrityError):
             Airport.objects.create(
                 openflights_id=999,
                 name="Duplicate Airport",
@@ -129,12 +130,12 @@ class TestTrainStationModel:
 
     def test_train_station_ordering(self):
         """Test that train stations are ordered by id."""
-        s1 = TrainStation.objects.create(
+        TrainStation.objects.create(
             openflights_id=2000,
             name="Station B",
             location=Point(0, 0, srid=4326),
         )
-        s2 = TrainStation.objects.create(
+        TrainStation.objects.create(
             openflights_id=1000,
             name="Station A",
             location=Point(1, 1, srid=4326),
@@ -170,12 +171,12 @@ class TestPortModel:
 
     def test_port_ordering(self):
         """Test that ports are ordered by id."""
-        p1 = Port.objects.create(
+        Port.objects.create(
             openflights_id=3000,
             name="Port B",
             location=Point(0, 0, srid=4326),
         )
-        p2 = Port.objects.create(
+        Port.objects.create(
             openflights_id=2000,
             name="Port A",
             location=Point(1, 1, srid=4326),

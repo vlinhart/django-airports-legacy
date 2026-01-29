@@ -6,7 +6,6 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     initial = True
 
     dependencies = [
@@ -57,9 +56,7 @@ class Migration(migrations.Migration):
                 ("altitude", models.FloatField(default=0, verbose_name="altitude")),
                 (
                     "location",
-                    django.contrib.gis.db.models.fields.PointField(
-                        srid=4326, verbose_name="location"
-                    ),
+                    django.contrib.gis.db.models.fields.PointField(srid=4326, verbose_name="location"),
                 ),
                 (
                     "timezone",
@@ -67,9 +64,7 @@ class Migration(migrations.Migration):
                 ),
                 (
                     "source",
-                    models.CharField(
-                        blank=True, max_length=20, verbose_name="data source"
-                    ),
+                    models.CharField(blank=True, max_length=20, verbose_name="data source"),
                 ),
                 (
                     "city",
@@ -137,9 +132,7 @@ class Migration(migrations.Migration):
                 ("altitude", models.FloatField(default=0, verbose_name="altitude")),
                 (
                     "location",
-                    django.contrib.gis.db.models.fields.PointField(
-                        srid=4326, verbose_name="location"
-                    ),
+                    django.contrib.gis.db.models.fields.PointField(srid=4326, verbose_name="location"),
                 ),
                 (
                     "timezone",
@@ -147,9 +140,7 @@ class Migration(migrations.Migration):
                 ),
                 (
                     "source",
-                    models.CharField(
-                        blank=True, max_length=20, verbose_name="data source"
-                    ),
+                    models.CharField(blank=True, max_length=20, verbose_name="data source"),
                 ),
                 (
                     "city",
@@ -217,9 +208,7 @@ class Migration(migrations.Migration):
                 ("altitude", models.FloatField(default=0, verbose_name="altitude")),
                 (
                     "location",
-                    django.contrib.gis.db.models.fields.PointField(
-                        srid=4326, verbose_name="location"
-                    ),
+                    django.contrib.gis.db.models.fields.PointField(srid=4326, verbose_name="location"),
                 ),
                 (
                     "timezone",
@@ -227,9 +216,7 @@ class Migration(migrations.Migration):
                 ),
                 (
                     "source",
-                    models.CharField(
-                        blank=True, max_length=20, verbose_name="data source"
-                    ),
+                    models.CharField(blank=True, max_length=20, verbose_name="data source"),
                 ),
                 (
                     "city",

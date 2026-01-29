@@ -32,7 +32,9 @@ TYPE_MODEL_MAP = {
 }
 
 
-def create_hub(model_class, openflights_id, longitude, latitude, name, iata, icao, altitude, city, country, timezone, source):
+def create_hub(
+    model_class, openflights_id, longitude, latitude, name, iata, icao, altitude, city, country, timezone, source
+):
     """Create or update a transport hub record."""
     point = Point(longitude, latitude, srid=4326)
 
@@ -97,9 +99,7 @@ def get_city(name, longitude, latitude):
     point = Point(longitude, latitude, srid=4326)
 
     qs_all_near = (
-        City.objects.all()
-        .annotate(distance=Distance("location", point))
-        .filter(distance__lte=MAX_DISTANCE_KM * 1000)
+        City.objects.all().annotate(distance=Distance("location", point)).filter(distance__lte=MAX_DISTANCE_KM * 1000)
     )
 
     qs = qs_all_near.filter(name_std__iexact=name).order_by("distance")
@@ -161,7 +161,18 @@ def read_hubs(reader, import_types):
             logger.warning("%s: %s: Cannot find country: %s", hub_type.title(), name, country_name)
 
         hub = create_hub(
-            model_class, openflights_id, longitude, latitude, name, iata, icao, altitude, city, country, timezone, source
+            model_class,
+            openflights_id,
+            longitude,
+            latitude,
+            name,
+            iata,
+            icao,
+            altitude,
+            city,
+            country,
+            timezone,
+            source,
         )
         yield hub_type, hub
 
