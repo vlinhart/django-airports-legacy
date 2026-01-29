@@ -1,6 +1,6 @@
 # django-airports-xtd
 
-Django app providing airport data from [OpenFlights](http://openflights.org/). Similar approach to django-cities but for airports.
+Django app providing transport hub data (airports, train stations, ferry terminals) from [OpenFlights](http://openflights.org/).
 
 **[Documentation](https://arthanson.github.io/django-airports-xtd/)** | **[PyPI](https://pypi.org/project/django-airports-xtd/)** | **[GitHub](https://github.com/arthanson/django-airports-xtd)**
 
@@ -44,30 +44,49 @@ python manage.py migrate
 
 ## Usage
 
-Import airport data from OpenFlights:
+Import data from OpenFlights:
 
 ```bash
+# Import airports only (default)
 python manage.py airports
-```
 
-This will automatically import country and city data from django-cities-xtd if not already present, then import all airports.
+# Import airports and train stations
+python manage.py airports --stations
+
+# Import airports and ferry terminals
+python manage.py airports --ports
+
+# Import all types
+python manage.py airports --all
+```
 
 For detailed usage examples and spatial queries, see the [documentation](https://arthanson.github.io/django-airports-xtd/usage.html).
 
-## Model
+## Models
 
-The `Airport` model includes:
+Three models are provided, all with GeoDjango PointField support:
+
+| Model | Description |
+|-------|-------------|
+| `Airport` | Airports and airfields |
+| `TrainStation` | Train stations with IATA codes |
+| `Port` | Ferry terminals with IATA codes |
+
+Common fields (shared via abstract base):
 
 | Field | Description |
 |-------|-------------|
-| `airport_id` | OpenFlights ID (primary key) |
-| `name` | Airport name |
+| `id` | Django auto-generated primary key |
+| `openflights_id` | Unique identifier from OpenFlights database |
+| `name` | Hub name |
 | `iata` | 3-character IATA code (e.g., "JFK") |
 | `icao` | 4-character ICAO code (e.g., "KJFK") |
 | `altitude` | Altitude in meters |
 | `location` | GeoDjango PointField (SRID 4326) |
 | `country` | ForeignKey to cities_xtd.Country |
 | `city` | ForeignKey to cities_xtd.City |
+| `timezone` | IANA timezone (e.g., "America/New_York") |
+| `source` | Data source ("OurAirports", "Legacy", "User") |
 
 ## Compatibility
 
@@ -104,4 +123,4 @@ MIT License
 ## Credits
 
 - Original django-airports by [Antonio Ercole De Luca](https://github.com/eracle)
-- Airport data from [OpenFlights](http://openflights.org/)
+- Data from [OpenFlights](http://openflights.org/)

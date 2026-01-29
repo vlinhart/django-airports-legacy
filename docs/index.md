@@ -8,7 +8,7 @@ nav_order: 1
 
 Airport models and worldwide airport data for Django, powered by [OpenFlights](http://openflights.org/).
 
-This package provides an `Airport` model with GeoDjango support, linking airports to countries and cities via [django-cities-xtd](https://github.com/arthanson/django-cities-xtd).
+This package provides `Airport`, `TrainStation`, and `Port` models with GeoDjango support, linking transport hubs to countries and cities via [django-cities-xtd](https://github.com/arthanson/django-cities-xtd).
 
 ## Compatibility
 
@@ -22,10 +22,11 @@ This package provides an `Airport` model with GeoDjango support, linking airport
 
 ## Features
 
-- **Airport Model** with IATA/ICAO codes, altitude, and GeoDjango PointField
-- **Automatic Import** from OpenFlights CSV data
+- **Transport Hub Models** - Airport, TrainStation, and Port with shared abstract base
+- **IATA/ICAO codes**, altitude, timezone, and GeoDjango PointField
+- **Automatic Import** from OpenFlights extended CSV data
 - **City/Country Linking** via django-cities-xtd spatial queries
-- **Admin Integration** with search and filtering
+- **Admin Integration** with search and filtering for all models
 
 ## Credits
 

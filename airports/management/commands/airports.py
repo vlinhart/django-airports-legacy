@@ -12,9 +12,10 @@ from django.core.management.base import BaseCommand
 from django.db.models import Q
 from tqdm import tqdm
 
-from ...models import Airport
+from ...models import Airport, Port, TrainStation
 
-ENDPOINT_URL = "https://raw.githubusercontent.com/jpatokal/openflights/master/data/airports.dat"
+# Extended data includes airports, train stations, and ferry terminals
+ENDPOINT_URL = "https://raw.githubusercontent.com/jpatokal/openflights/master/data/airports-extended.dat"
 
 # Maximum distance used to filter out too distant cities.
 MAX_DISTANCE_KM = 200
@@ -23,24 +24,37 @@ APP_DIR = os.path.normpath(os.path.join(os.path.dirname(os.path.realpath(__file_
 
 logger = logging.getLogger("airports")
 
+# Map OpenFlights type values to our models
+TYPE_MODEL_MAP = {
+    "airport": Airport,
+    "station": TrainStation,
+    "port": Port,
+}
 
-def get_airport(airport_id, longitude, latitude, name, iata, icao, altitude, city, country):
-    """Create or update an airport record."""
+
+def create_hub(model_class, openflights_id, longitude, latitude, name, iata, icao, altitude, city, country, timezone, source):
+    """Create or update a transport hub record."""
     point = Point(longitude, latitude, srid=4326)
 
-    name = name or city.name
+    if city and not name:
+        name = city.name
 
     if icao == r"\N":
         icao = ""
     if iata == r"\N":
         iata = ""
+    if timezone == r"\N":
+        timezone = ""
+    if source == r"\N":
+        source = ""
+
     try:
         altitude = round(altitude * 0.3048, 2)
     except Exception:
         altitude = 0.0
 
-    airport, created = Airport.objects.update_or_create(
-        airport_id=airport_id,
+    hub, created = model_class.objects.update_or_create(
+        openflights_id=openflights_id,
         defaults={
             "iata": iata,
             "icao": icao,
@@ -49,11 +63,13 @@ def get_airport(airport_id, longitude, latitude, name, iata, icao, altitude, cit
             "location": point,
             "country": country,
             "city": city,
+            "timezone": timezone,
+            "source": source,
         },
     )
     if created:
-        logger.debug("Added airport: %s", airport)
-    return airport
+        logger.debug("Added %s: %s", model_class._meta.verbose_name, hub)
+    return hub
 
 
 def get_country(name, city):
@@ -103,10 +119,22 @@ def get_lines(download_url):
     return codecs.iterdecode(req.iter_lines(), encoding="utf-8")
 
 
-def read_airports(reader):
-    """Parse airport data from CSV reader and yield Airport instances."""
+def read_hubs(reader, import_types):
+    """Parse transport hub data from CSV reader and yield model instances."""
     for row in reader:
-        airport_id = row["airport_id"]
+        hub_type = row.get("type", "airport").strip().lower()
+
+        # Skip types we're not importing
+        if hub_type not in import_types:
+            continue
+
+        # Get the model class for this type
+        model_class = TYPE_MODEL_MAP.get(hub_type)
+        if model_class is None:
+            logger.debug("Skipping unknown type: %s", hub_type)
+            continue
+
+        openflights_id = int(row["openflights_id"])
         latitude = float(row["latitude"])
         longitude = float(row["longitude"])
         city_name = row["city_name"]
@@ -116,28 +144,88 @@ def read_airports(reader):
         iata = row["iata"].strip()
         icao = row["icao"].strip()
 
-        altitude = int(row["altitude"].strip())
+        try:
+            altitude = int(row["altitude"].strip())
+        except (ValueError, KeyError):
+            altitude = 0
+
+        timezone = row.get("tz_name", "").strip()
+        source = row.get("source", "").strip()
 
         city = get_city(city_name, longitude=longitude, latitude=latitude)
         if city is None:
-            logger.warning("Airport: %s: Cannot find city: %s.", name, city_name)
+            logger.warning("%s: %s: Cannot find city: %s.", hub_type.title(), name, city_name)
 
         country = get_country(country_name, city)
         if country is None:
-            logger.warning("Airport: %s: Cannot find country: %s", name, country_name)
+            logger.warning("%s: %s: Cannot find country: %s", hub_type.title(), name, country_name)
 
-        airport = get_airport(airport_id, longitude, latitude, name, iata, icao, altitude, city, country)
-        yield airport
+        hub = create_hub(
+            model_class, openflights_id, longitude, latitude, name, iata, icao, altitude, city, country, timezone, source
+        )
+        yield hub_type, hub
 
 
 class Command(BaseCommand):
-    default_format = "airport_id,name,city_name,country_name,iata,icao,latitude,longitude,altitude,timezone,dst"
+    # Extended format includes type and source fields
+    default_format = "openflights_id,name,city_name,country_name,iata,icao,latitude,longitude,altitude,timezone,dst,tz_name,type,source"
 
-    help = """Imports airport data from CSV into DB, complementing it with country/city information.
-    Second run will update the DB with the latest data.
-    """
+    help = """Imports transport hub data from OpenFlights CSV into DB.
+
+By default, imports only airports. Use --stations and --ports to include
+train stations and ferry terminals from the extended dataset.
+
+Examples:
+    python manage.py airports                    # Import airports only
+    python manage.py airports --stations         # Import airports and stations
+    python manage.py airports --ports            # Import airports and ports
+    python manage.py airports --stations --ports # Import all types
+    python manage.py airports --all              # Import all types
+"""
+
+    def add_arguments(self, parser):
+        parser.add_argument(
+            "--stations",
+            action="store_true",
+            help="Include train stations in the import",
+        )
+        parser.add_argument(
+            "--ports",
+            action="store_true",
+            help="Include ferry terminals/ports in the import",
+        )
+        parser.add_argument(
+            "--all",
+            action="store_true",
+            help="Import all types (airports, stations, and ports)",
+        )
+        parser.add_argument(
+            "--no-airports",
+            action="store_true",
+            help="Exclude airports from the import (use with --stations or --ports)",
+        )
 
     def handle(self, *args, **options):
+        # Determine which types to import
+        import_types = set()
+
+        if options["all"]:
+            import_types = {"airport", "station", "port"}
+        else:
+            if not options["no_airports"]:
+                import_types.add("airport")
+            if options["stations"]:
+                import_types.add("station")
+            if options["ports"]:
+                import_types.add("port")
+
+        if not import_types:
+            self.stderr.write(self.style.ERROR("No types selected for import. Use --all or remove --no-airports."))
+            return
+
+        type_names = ", ".join(sorted(import_types))
+        self.stdout.write(f"Importing: {type_names}")
+
         logger.info("Checking countries and cities")
         if City.objects.all().count() == 0 or Country.objects.all().count() == 0:
             call_command("cities", "--import", "country,city,alt_name")
@@ -148,5 +236,14 @@ class Command(BaseCommand):
 
         reader = csv.DictReader(lines, dialect="excel", fieldnames=columns)
 
-        for _data in tqdm(read_airports(reader), desc="Importing Airports"):
-            pass
+        # Count imports by type
+        counts = {"airport": 0, "station": 0, "port": 0}
+
+        for hub_type, _hub in tqdm(read_hubs(reader, import_types), desc="Importing"):
+            counts[hub_type] = counts.get(hub_type, 0) + 1
+
+        # Report results
+        for hub_type in sorted(import_types):
+            count = counts.get(hub_type, 0)
+            label = "Train stations" if hub_type == "station" else f"{hub_type.title()}s"
+            self.stdout.write(self.style.SUCCESS(f"  {label}: {count}"))

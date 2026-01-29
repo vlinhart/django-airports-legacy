@@ -3,9 +3,16 @@ from django.core.validators import MinLengthValidator
 from django.utils.translation import gettext_lazy as _
 
 
-class Airport(models.Model):
-    airport_id = models.PositiveIntegerField(primary_key=True, editable=False)
-    name = models.CharField(_("name"), max_length=100)
+class TransportHub(models.Model):
+    """Abstract base model for transport hubs (airports, train stations, ports)."""
+
+    openflights_id = models.PositiveIntegerField(
+        _("OpenFlights ID"),
+        unique=True,
+        help_text=_("Unique identifier from OpenFlights database"),
+    )
+
+    name = models.CharField(_("name"), max_length=200)
 
     iata = models.CharField(
         _("IATA/FAA code"),
@@ -27,8 +34,36 @@ class Airport(models.Model):
     country = models.ForeignKey("cities_xtd.Country", on_delete=models.DO_NOTHING, null=True)
     city = models.ForeignKey("cities_xtd.City", on_delete=models.DO_NOTHING, null=True)
 
+    timezone = models.CharField(_("timezone"), max_length=50, blank=True)
+    source = models.CharField(_("data source"), max_length=20, blank=True)
+
     class Meta:
-        ordering = ["airport_id"]
+        abstract = True
+        ordering = ["id"]
 
     def __str__(self):
         return self.name
+
+
+class Airport(TransportHub):
+    """Airport model with data from OpenFlights."""
+
+    class Meta(TransportHub.Meta):
+        verbose_name = _("airport")
+        verbose_name_plural = _("airports")
+
+
+class TrainStation(TransportHub):
+    """Train station model with data from OpenFlights."""
+
+    class Meta(TransportHub.Meta):
+        verbose_name = _("train station")
+        verbose_name_plural = _("train stations")
+
+
+class Port(TransportHub):
+    """Ferry terminal/port model with data from OpenFlights."""
+
+    class Meta(TransportHub.Meta):
+        verbose_name = _("port")
+        verbose_name_plural = _("ports")

@@ -13,14 +13,26 @@ nav_order: 7
 - Requires Django 5.0+
 - Depends on django-cities-xtd instead of django-cities
 - Package renamed to django-airports-xtd
+- Model primary keys changed from custom IDs to Django standard `id`
+- Old `airport_id` field removed; use `openflights_id` for OpenFlights lookups
+
+**New Features:**
+- Added `TrainStation` model for train stations with IATA codes
+- Added `Port` model for ferry terminals with IATA codes
+- Added `openflights_id` field to all models for OpenFlights database reference
+- Added `timezone` and `source` fields to all models
+- Import command now supports `--stations`, `--ports`, and `--all` options
+- Import command uses OpenFlights extended dataset
 
 **Changes:**
+- Abstract `TransportHub` base class for shared fields
 - Modern Python packaging with pyproject.toml
 - Docker-based testing with PostGIS
 - Ruff for linting and formatting
 - Removed Python 2 compatibility code
 - Updated ForeignKey references to cities_xtd models
 - Added default_auto_field to AppConfig
+- GitHub Pages documentation (Jekyll-based)
 
 ## 0.2.1 (2019-12-17)
 
